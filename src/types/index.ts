@@ -1,4 +1,4 @@
-export type UserRole = 'consumer' | 'farmer';
+export type UserRole = 'consumer' | 'farmer' | 'admin';
 
 export type ProductCategory =
   | 'todos'
@@ -28,12 +28,20 @@ export interface Product {
 export interface FairLocation {
   id: string;
   name: string;
-  city: string;
+  state: string; // UF, ex: 'SP', 'RJ', 'MG', 'DF'
+  stateName: string; // Ex: 'São Paulo', 'Rio de Janeiro'
+  city: string; // Capital, ex: 'São Paulo', 'Rio de Janeiro'
   neighborhood: string;
   address: string;
   nextDate: string; // e.g., "Próximo Sábado, 26 de Setembro"
   timeWindow: string; // e.g., "06:30 às 12:30"
   status: 'reservas_abertas' | 'em_separacao' | 'em_andamento' | 'encerrada';
+  statusUpdatedAt?: string;
+  statusUpdatedBy?: string;
+  autoClosedReason?: string;
+  description?: string;
+  latitude?: number;
+  longitude?: number;
 }
 
 export interface Vendor {
@@ -92,4 +100,68 @@ export interface ImpactMetrics {
   guaranteedRevenue: number; // R$ assegurados antes de sair de casa
   activeProducersCount: number;
   totalOrdersCount: number;
+}
+
+export interface AppUser {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole; // 'consumer' | 'farmer'
+  phone: string;
+  state?: string;
+  city?: string;
+  farmOrStallName?: string;
+  vendorId?: string;
+  avatarEmoji?: string;
+  createdAt: string;
+  lastLoginAt: string;
+}
+
+export interface UserSession {
+  token: string;
+  user: AppUser;
+  expiresAt: number;
+}
+
+export interface VisitorLogEntry {
+  id: string;
+  timestamp: string;
+  visitorName: string;
+  userRole?: UserRole | 'anonymous';
+  ipMasked: string;
+  city: string;
+  state: string;
+  pageVisited: string;
+  deviceType: 'mobile' | 'desktop' | 'tablet';
+  browser: string;
+  durationSeconds: number;
+  status: 'online' | 'finalizado';
+  actionTaken?: string;
+}
+
+export interface SiteAnalyticsStats {
+  totalVisitsToday: number;
+  uniqueVisitorsToday: number;
+  activeNow: number;
+  avgDurationMinutes: number;
+  mobileSharePercent: number;
+  topFairVisited: string;
+  topCities: { city: string; visits: number; percent: number }[];
+  deviceBreakdown: { type: string; percent: number; count: number }[];
+  hourlyTraffic: { hour: string; count: number }[];
+}
+
+export interface LoginAuditEntry {
+  id: string;
+  userId: string;
+  userName: string;
+  userEmail: string;
+  role: UserRole;
+  timestamp: string;
+  deviceType: 'mobile' | 'desktop' | 'tablet';
+  browser: string;
+  action: 'login' | 'register' | 'admin_login';
+  status: 'sucesso' | 'falha';
+  city?: string;
+  state?: string;
 }

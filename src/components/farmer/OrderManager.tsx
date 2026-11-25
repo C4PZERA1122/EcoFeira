@@ -1,17 +1,19 @@
 import React, { useState } from 'react';
 import { ReservationOrder, OrderStatus } from '../../types';
-import { Search, CheckCircle2, PackageCheck, Clock, Phone, AlertCircle, Sparkles, Filter } from 'lucide-react';
+import { Search, CheckCircle2, PackageCheck, Clock, Phone, AlertCircle, Sparkles, Filter, Lock } from 'lucide-react';
 
 interface OrderManagerProps {
   orders: ReservationOrder[];
   onUpdateStatus: (orderId: string, status: OrderStatus) => void;
   isOnline: boolean;
+  canEdit?: boolean;
 }
 
 export const OrderManager: React.FC<OrderManagerProps> = ({
   orders,
   onUpdateStatus,
   isOnline,
+  canEdit = true,
 }) => {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('todos');
@@ -57,6 +59,15 @@ export const OrderManager: React.FC<OrderManagerProps> = ({
           </div>
         )}
       </div>
+
+      {!canEdit && (
+        <div className="flex items-center gap-2 p-3 bg-amber-50/90 border border-amber-200 rounded-xl text-xs text-amber-950 shadow-2xs">
+          <Lock className="w-4 h-4 text-amber-700 shrink-0" />
+          <span>
+            <strong>Somente Leitura:</strong> Apenas o produtor/feirante cadastrado pode alterar o status dos pedidos. Nem consumidores nem administradores podem realizar alterações.
+          </span>
+        </div>
+      )}
 
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
@@ -161,42 +172,54 @@ export const OrderManager: React.FC<OrderManagerProps> = ({
 
                   {/* Actions according to status */}
                   <div className="flex items-center gap-2 shrink-0">
-                    {isPending && (
-                      <button
-                        id={`mark-separated-btn-${order.id}`}
-                        onClick={() => onUpdateStatus(order.id, 'separado')}
-                        className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition cursor-pointer shadow-2xs"
+                    {!canEdit ? (
+                      <span
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-stone-100 text-stone-500 text-xs font-semibold border border-stone-200 select-none"
+                        title="Apenas feirantes titulares podem alterar o status (consumidores e administradores possuem apenas visualização)"
                       >
-                        Marcar como Separado na Banca
-                      </button>
-                    )}
-
-                    {isSeparated && (
-                      <button
-                        id={`mark-delivered-btn-${order.id}`}
-                        onClick={() => onUpdateStatus(order.id, 'retirado')}
-                        className="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold transition cursor-pointer flex items-center gap-1.5 shadow-2xs"
-                      >
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300" />
-                        <span>Confirmar Entrega & Pagamento</span>
-                      </button>
-                    )}
-
-                    {isDelivered && (
-                      <span className="inline-flex items-center gap-1 text-xs font-bold text-stone-500 bg-stone-100 px-2.5 py-1 rounded-md">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                        Entregue e Pago
+                        <Lock className="w-3.5 h-3.5 text-stone-400" />
+                        <span>Status Protegido</span>
                       </span>
-                    )}
+                    ) : (
+                      <>
+                        {isPending && (
+                          <button
+                            id={`mark-separated-btn-${order.id}`}
+                            onClick={() => onUpdateStatus(order.id, 'separado')}
+                            className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition cursor-pointer shadow-2xs"
+                          >
+                            Marcar como Separado na Banca
+                          </button>
+                        )}
 
-                    {/* Quick revert for testing */}
-                    {isDelivered && (
-                      <button
-                        onClick={() => onUpdateStatus(order.id, 'pendente')}
-                        className="text-[10px] text-stone-400 hover:text-stone-600 underline cursor-pointer"
-                      >
-                        Desfazer
-                      </button>
+                        {isSeparated && (
+                          <button
+                            id={`mark-delivered-btn-${order.id}`}
+                            onClick={() => onUpdateStatus(order.id, 'retirado')}
+                            className="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold transition cursor-pointer flex items-center gap-1.5 shadow-2xs"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300" />
+                            <span>Confirmar Entrega & Pagamento</span>
+                          </button>
+                        )}
+
+                        {isDelivered && (
+                          <span className="inline-flex items-center gap-1 text-xs font-bold text-stone-500 bg-stone-100 px-2.5 py-1 rounded-md">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                            Entregue e Pago
+                          </span>
+                        )}
+
+                        {/* Quick revert for testing */}
+                        {isDelivered && (
+                          <button
+                            onClick={() => onUpdateStatus(order.id, 'pendente')}
+                            className="text-[10px] text-stone-400 hover:text-stone-600 underline cursor-pointer"
+                          >
+                            Desfazer
+                          </button>
+                        )}
+                      </>
                     )}
                   </div>
                 </div>

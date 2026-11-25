@@ -1,25 +1,29 @@
 import React, { useState } from 'react';
 import { Product } from '../../types';
-import { Settings2, Plus, Check, Edit2, Sparkles, Tag } from 'lucide-react';
+import { Settings2, Plus, Check, Edit2, Sparkles, Tag, Lock } from 'lucide-react';
 
 interface ProductManagerProps {
   products: Product[];
   onUpdateProduct: (product: Product) => void;
+  canEdit?: boolean;
 }
 
 export const ProductManager: React.FC<ProductManagerProps> = ({
   products,
   onUpdateProduct,
+  canEdit = true,
 }) => {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editPrice, setEditPrice] = useState<number>(0);
 
   const handleStartEdit = (product: Product) => {
+    if (!canEdit) return;
     setEditingId(product.id);
     setEditPrice(product.price);
   };
 
   const handleSaveEdit = (product: Product) => {
+    if (!canEdit) return;
     onUpdateProduct({
       ...product,
       price: Number(editPrice),
@@ -28,6 +32,7 @@ export const ProductManager: React.FC<ProductManagerProps> = ({
   };
 
   const handleToggleActive = (product: Product) => {
+    if (!canEdit) return;
     onUpdateProduct({
       ...product,
       isActive: !product.isActive,
@@ -48,9 +53,18 @@ export const ProductManager: React.FC<ProductManagerProps> = ({
         </div>
       </div>
 
+      {!canEdit && (
+        <div className="flex items-center gap-2 p-3 bg-amber-50/90 border border-amber-200 rounded-xl text-xs text-amber-950 shadow-2xs">
+          <Lock className="w-4 h-4 text-amber-700 shrink-0" />
+          <span>
+            <strong>Somente Leitura:</strong> Apenas o produtor/feirante titular pode reajustar preços do dia ou alterar a disponibilidade dos itens.
+          </span>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {products.map((product) => {
-          const isEditing = editingId === product.id;
+          const isEditing = editingId === product.id && canEdit;
 
           return (
             <div
@@ -74,16 +88,29 @@ export const ProductManager: React.FC<ProductManagerProps> = ({
                   </div>
                 </div>
 
-                <button
-                  onClick={() => handleToggleActive(product)}
-                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full transition cursor-pointer ${
-                    product.isActive
-                      ? 'bg-emerald-100 text-emerald-800'
-                      : 'bg-stone-200 text-stone-600'
-                  }`}
-                >
-                  {product.isActive ? 'Disponível' : 'Pausado'}
-                </button>
+                {!canEdit ? (
+                  <span
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full select-none cursor-not-allowed ${
+                      product.isActive
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : 'bg-stone-200 text-stone-600'
+                    }`}
+                    title="Apenas feirantes podem alterar a disponibilidade dos alimentos"
+                  >
+                    {product.isActive ? 'Disponível' : 'Pausado'}
+                  </span>
+                ) : (
+                  <button
+                    onClick={() => handleToggleActive(product)}
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full transition cursor-pointer ${
+                      product.isActive
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : 'bg-stone-200 text-stone-600'
+                    }`}
+                  >
+                    {product.isActive ? 'Disponível' : 'Pausado'}
+                  </button>
+                )}
               </div>
 
               {/* Price Row */}
@@ -114,12 +141,21 @@ export const ProductManager: React.FC<ProductManagerProps> = ({
                       </div>
                     </div>
 
-                    <button
-                      onClick={() => handleStartEdit(product)}
-                      className="text-[11px] text-stone-500 hover:text-emerald-700 flex items-center gap-1 font-semibold cursor-pointer"
-                    >
-                      <Edit2 className="w-3 h-3" /> Alterar Preço
-                    </button>
+                    {!canEdit ? (
+                      <span
+                        className="text-[11px] text-stone-400 font-semibold flex items-center gap-1 cursor-not-allowed select-none"
+                        title="Apenas feirantes podem alterar preços"
+                      >
+                        <Lock className="w-3 h-3 text-stone-400" /> Preço Fixo (Apenas Feirante)
+                      </span>
+                    ) : (
+                      <button
+                        onClick={() => handleStartEdit(product)}
+                        className="text-[11px] text-stone-500 hover:text-emerald-700 flex items-center gap-1 font-semibold cursor-pointer"
+                      >
+                        <Edit2 className="w-3 h-3" /> Alterar Preço
+                      </button>
+                    )}
                   </>
                 )}
               </div>

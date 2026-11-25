@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
-import { Product, Vendor, ProductCategory } from '../../types';
+import { Product, Vendor, ProductCategory, AppUser, FairLocation } from '../../types';
 import { ProductCard } from './ProductCard';
-import { Search, Filter, Sparkles, Leaf } from 'lucide-react';
+import { Search, Leaf } from 'lucide-react';
 
 interface ProductCatalogProps {
   products: Product[];
@@ -10,6 +10,9 @@ interface ProductCatalogProps {
   cartItems: { [productId: string]: number };
   onAddToCart: (product: Product) => void;
   onRemoveFromCart: (productId: string) => void;
+  currentUser?: AppUser | null;
+  onRequireLogin?: () => void;
+  activeFair?: FairLocation;
 }
 
 const CATEGORIES: { id: ProductCategory; label: string; icon: string }[] = [
@@ -28,10 +31,15 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
   cartItems,
   onAddToCart,
   onRemoveFromCart,
+  currentUser,
+  onRequireLogin,
+  activeFair,
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<ProductCategory>('todos');
   const [onlyOrganic, setOnlyOrganic] = useState(false);
+
+  const isFairClosed = activeFair?.status === 'encerrada';
 
   const vendorMap = useMemo(() => {
     return new Map(vendors.map((v) => [v.id, v]));
@@ -70,6 +78,33 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
 
   return (
     <section id="catalogo-section" className="scroll-mt-20">
+      {/* Notice when selected fair is closed (pre-reservations remain open) */}
+      {isFairClosed && (
+        <div
+          id="catalog-fair-closed-notice"
+          className="bg-amber-50/70 border border-amber-200/80 rounded-xl px-4 py-3 mb-4 text-xs text-amber-950"
+        >
+          <span className="font-semibold">Feira fechada no momento — Pré-reserva aberta:</span>{' '}
+          {activeFair?.name} não está acontecendo agora, mas você já pode reservar seus alimentos para retirar na próxima edição ({activeFair?.nextDate}).
+        </div>
+      )}
+
+      {/* Notice for unauthenticated visitors */}
+      {!currentUser && (
+        <div className="bg-stone-100/70 border border-stone-200/80 rounded-xl px-4 py-2.5 mb-4 flex items-center justify-between gap-3 text-xs text-stone-600">
+          <span>
+            🧺 Consulte os alimentos e preços livremente. Para reservar com o feirante, basta{' '}
+            <button
+              id="catalog-login-notice-btn"
+              onClick={onRequireLogin}
+              className="text-emerald-800 font-bold underline cursor-pointer"
+            >
+              entrar ou se cadastrar
+            </button>.
+          </span>
+        </div>
+      )}
+
       {/* Search & Filter Controls Bar */}
       <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-stone-200/90 shadow-2xs mb-5 space-y-3">
         <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 items-center justify-between">
@@ -105,7 +140,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
           </div>
         </div>
 
-        {/* Category Pills */}
+        {/* Category Controls */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none pt-1 w-full max-w-full">
           {CATEGORIES.map((cat) => {
             const isSelected = selectedCategory === cat.id;
@@ -114,10 +149,10 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                 key={cat.id}
                 id={`cat-filter-${cat.id}`}
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                   isSelected
-                    ? 'bg-emerald-800 text-white shadow-2xs'
-                    : 'bg-stone-100 hover:bg-stone-200/80 text-stone-700'
+                    ? 'bg-emerald-900 text-white shadow-2xs'
+                    : 'bg-stone-100 hover:bg-stone-200 text-stone-700'
                 }`}
               >
                 <span>{cat.icon}</span>
@@ -139,6 +174,8 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
               quantityInCart={cartItems[product.id] || 0}
               onAddToCart={onAddToCart}
               onRemoveFromCart={onRemoveFromCart}
+              isLoggedIn={!!currentUser}
+              onRequireLogin={onRequireLogin}
             />
           ))}
         </div>

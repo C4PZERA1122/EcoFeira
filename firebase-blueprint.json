@@ -1,0 +1,75 @@
+{
+  "entities": {
+    "UserRecord": {
+      "title": "UserRecord",
+      "description": "User profile in the EcoFeira system",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["consumer", "farmer", "admin"] },
+        "phone": { "type": "string" },
+        "state": { "type": "string" },
+        "city": { "type": "string" },
+        "farmOrStallName": { "type": "string" },
+        "vendorId": { "type": "string" },
+        "avatarEmoji": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "lastLoginAt": { "type": "string" }
+      },
+      "required": ["id", "name", "email", "role", "createdAt"]
+    },
+    "LoginAuditRecord": {
+      "title": "LoginAuditRecord",
+      "description": "Audit trail record of user logins and sessions",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "role": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "deviceType": { "type": "string" },
+        "browser": { "type": "string" },
+        "action": { "type": "string" },
+        "status": { "type": "string" },
+        "city": { "type": "string" },
+        "state": { "type": "string" }
+      },
+      "required": ["id", "userName", "userEmail", "role", "timestamp", "action", "status"]
+    },
+    "FairStatusRecord": {
+      "title": "FairStatusRecord",
+      "description": "Open or closed status of a fair controlled exclusively by farmers",
+      "type": "object",
+      "properties": {
+        "fairId": { "type": "string" },
+        "status": {
+          "type": "string",
+          "enum": ["reservas_abertas", "em_separacao", "em_andamento", "encerrada"]
+        },
+        "updatedById": { "type": "string" },
+        "updatedByName": { "type": "string" },
+        "updatedByRole": { "type": "string", "enum": ["farmer"] },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["fairId", "status", "updatedById", "updatedByRole", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserRecord" },
+      "description": "Collection of registered user accounts and profiles"
+    },
+    "/login_audits/{auditId}": {
+      "schema": { "$ref": "#/entities/LoginAuditRecord" },
+      "description": "Collection of real-time login and session audit logs"
+    },
+    "/fair_statuses/{fairId}": {
+      "schema": { "$ref": "#/entities/FairStatusRecord" },
+      "description": "Real-time open/closed status per fair, writable only by farmers"
+    }
+  }
+}

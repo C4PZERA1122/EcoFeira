@@ -9,8 +9,13 @@ export function usePWAInstall() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState(false);
   const [isIOS, setIsIOS] = useState(false);
+  const [isIframe, setIsIframe] = useState(false);
 
   useEffect(() => {
+    // Detect iframe environment (preview window)
+    const inIframe = window.self !== window.top;
+    setIsIframe(inIframe);
+
     // Detect standalone mode (already installed)
     const isStandalone =
       window.matchMedia('(display-mode: standalone)').matches ||
@@ -57,6 +62,7 @@ export function usePWAInstall() {
     isInstallable: !!deferredPrompt,
     isInstalled,
     isIOS,
+    isIframe,
     install,
   };
 }

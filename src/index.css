@@ -1,1 +1,23 @@
 @import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-serif: 'Fraunces', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+}
+
+.font-serif {
+  font-family: 'Fraunces', Georgia, serif;
+  font-optical-sizing: auto;
+}
+
+/* Warm artisanal background paper texture */
+.bg-parchment {
+  background-color: #FAF8F5;
+}
+
+.bg-warm-card {
+  background-color: #FFFFFF;
+  border-color: rgba(231, 227, 218, 0.85);
+}
